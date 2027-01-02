@@ -143,6 +143,8 @@ input{background:#fff;border:1px solid #9db3d9;border-radius:22px;box-shadow:0 2
 .rw .arw.tw::after{background:#2f66b3;box-shadow:none}
 .card{box-shadow:0 2px 8px #1a3a6a18;border-radius:12px}.card .go,.more{background:#2f66b3}
 .stat{background:#fff}.bar{background:linear-gradient(90deg,#2f66b3,#9b0f14)}
+#list>.card .go{display:none}.meds span[data-m]{cursor:pointer}
+#tip{position:fixed;left:16px;right:16px;bottom:24px;max-width:460px;margin:auto;background:#14386e;color:#fff;border-radius:14px;padding:14px 16px;font-size:17px;text-align:center;z-index:9;box-shadow:0 8px 24px #0005}#tip[hidden]{display:none}#tip b{margin-right:8px;color:#ffe3a3}#tip small{display:block;font-size:12px;opacity:.8}
 </style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1d1a5c"><link rel="apple-touch-icon" href="icon-192.png">
 <script>if("serviceWorker"in navigator&&location.protocol=="https:"||location.hostname=="localhost")navigator.serviceWorker?.register("sw.js").catch(()=>{})</script>
 <meta property="og:title" content="হোমিও রেপার্টরি"><meta property="og:image" content="https://homeo-repertory.github.io/cover.jpg"><meta property="og:url" content="https://homeo-repertory.github.io/"><link rel="icon" href="icon-192.png">
@@ -255,10 +257,10 @@ const enP=i=>path(i,t=>t).join(" › ");
 const bnP=i=>{const a=path(i,tr);return a.some(x=>x)?path(i,t=>tr(t)||t).join(" › "):""};
 const meds=i=>R[i].m.split(";").flatMap((s,k)=>s?s.split(" ").map(h=>[parseInt(h,16),3-k]):[]);
 const count=i=>R[i].m.split(/[; ]/).filter(Boolean).length;
-const card=(i,full)=>{const r=R[i],b=bnP(i);return `<div class="card ${clip.includes(i)?"in":""}" data-i="${i}" tabindex="0">${full?pic(r.c):""}<div class="body">${full?`<div class="note">${r.c} · ${BN[r.c]}</div>`:""}<b>${esc(full?enP(i):r.t)}</b><div class="note">${b&&(full||tr(r.t))?esc(full?b:tr(r.t))+" · ":""}${count(i)} ওষুধ${clip.includes(i)?" · ✓ ক্লিপবোর্ডে":""}</div>${open.has(i)?`<div class="meds">${meds(i).map(([n,g])=>`<span class="g${g}" title="${REM[n][1]}">${REM[n][0]}</span>`).join("")}</div>`:""}</div>${r.k.length?`<button class="go" data-go="${i}" aria-label="সাব-রুব্রিক">${r.k.length} ➜</button>`:""}</div>`};
+const card=(i,full)=>{const r=R[i],b=bnP(i);return `<div class="card ${clip.includes(i)?"in":""}" data-i="${i}" tabindex="0">${full?pic(r.c):""}<div class="body">${full?`<div class="note">${r.c} · ${BN[r.c]}</div>`:""}<b>${esc(full?enP(i):r.t)}</b><div class="note">${b&&(full||tr(r.t))?esc(full?b:tr(r.t))+" · ":""}${count(i)} ওষুধ${clip.includes(i)?" · ✓ ক্লিপবোর্ডে":""}</div>${open.has(i)?`<div class="meds">${meds(i).map(([n,g])=>`<span class="g${g}" data-m="${n}" data-g="${g}">${REM[n][0]}</span>`).join("")}</div>`:""}</div>${r.k.length?`<button class="go" data-go="${i}" aria-label="সাব-রুব্রিক">${r.k.length} ➜</button>`:""}</div>`};
 const ex=new Set();
-const row=(i,q,d=0)=>{const r=R[i],en=q?enP(i):r.t,b=q?bnP(i):tr(r.t);return `<div class="rw ${r.p<0?"top":""} ${d?"sub":""} ${clip.includes(i)?"in":""}" style="--d:${Math.min(d,5)}" data-i="${i}" tabindex="0">${q?`<small>${r.c}</small>`:""}<div class="rl"><b>${r.x?'<i style="color:#0a8f6a;font-style:normal">✚ </i>':""}${esc(en)}</b><span class="bnc">${b?esc(b):"—"}</span></div><span class="cnt">${count(i)}</span><button class="arw ${r.k.length?"tw":""}" ${r.k.length?`data-x="${i}" aria-expanded="${ex.has(i)}" aria-label="সাব-রুব্রিক"`:`data-tog="${i}" aria-label="ওষুধ"`}>${r.k.length?(ex.has(i)?"−":"+"):"➜"}</button>${open.has(i)?`<div class="meds">${meds(i).map(([n,g])=>`<span class="g${g}" title="${REM[n][1]}">${REM[n][0]}</span>`).join("")}</div>`:""}</div>`+(ex.has(i)?r.k.map(c=>row(c,false,d+1)).join(""):"")};
-const line=(i,q)=>{const en=(q?R[i].c+" › ":"")+path(i,t=>t).join(", "),a=path(i,tr),b=a.every(Boolean)?a.join(", "):"";return `<div class="ln ${clip.includes(i)?"in":""}" data-i="${i}" tabindex="0"><input type="checkbox" data-ck="${i}" aria-label="ক্লিপবোর্ডে রাখুন" ${clip.includes(i)?"checked":""}><span class="tx">${esc(en)}${b?` <i>— ${esc(b)}</i>`:""} (${count(i)})</span>${open.has(i)?`<div class="meds">${meds(i).map(([n,g])=>`<span class="g${g}" title="${REM[n][1]}">${REM[n][0]}</span>`).join("")}</div>`:""}</div>`};
+const row=(i,q,d=0)=>{const r=R[i],en=q?enP(i):r.t,b=q?bnP(i):tr(r.t);return `<div class="rw ${r.p<0?"top":""} ${d?"sub":""} ${clip.includes(i)?"in":""}" style="--d:${Math.min(d,5)}" data-i="${i}" tabindex="0">${q?`<small>${r.c}</small>`:""}<div class="rl"><b>${r.x?'<i style="color:#0a8f6a;font-style:normal">✚ </i>':""}${esc(en)}</b><span class="bnc">${b?esc(b):"—"}</span></div><span class="cnt">${count(i)}</span><button class="arw ${r.k.length?"tw":""}" ${r.k.length?`data-go="${i}" aria-label="সাব-রুব্রিক"`:`data-tog="${i}" aria-label="ওষুধ"`}>${r.k.length?"+":"➜"}</button>${open.has(i)?`<div class="meds">${meds(i).map(([n,g])=>`<span class="g${g}" data-m="${n}" data-g="${g}">${REM[n][0]}</span>`).join("")}</div>`:""}</div>`};
+const line=(i,q)=>{const en=(q?R[i].c+" › ":"")+path(i,t=>t).join(", "),a=path(i,tr),b=a.every(Boolean)?a.join(", "):"";return `<div class="ln ${clip.includes(i)?"in":""}" data-i="${i}" tabindex="0"><input type="checkbox" data-ck="${i}" aria-label="ক্লিপবোর্ডে রাখুন" ${clip.includes(i)?"checked":""}><span class="tx">${esc(en)}${b?` <i>— ${esc(b)}</i>`:""} (${count(i)})</span>${open.has(i)?`<div class="meds">${meds(i).map(([n,g])=>`<span class="g${g}" data-m="${n}" data-g="${g}">${REM[n][0]}</span>`).join("")}</div>`:""}</div>`};
 const chRow=k=>`<button class="chrow" data-c="${k}">${pic(k)}<span class="body"><b>${k}</b><span class="note">${BN[k]} · ${(BYC[k]||[]).length} রুব্রিক</span></span><span class="arrow">➜</span></button>`;
 // Bangla query words that also match the English text
 const SYN={"মাথাব্যথা":["head","pain"],"মাথা":["head"],"ব্যথা":["pain"],"ভয়":["fear"],"রাগ":["anger"],"কান্না":["weeping"],"ঘুম":["sleep"],"কাশি":["cough"],"জ্বর":["fever"],"পিপাসা":["thirst"],"বমি":["vomiting"],"চোখ":["eye"],"কান":["ear"],"নাক":["nose"],"দাঁত":["teeth"],"গলা":["throat"],"পেট":["abdomen"],"বুক":["chest"],"পিঠ":["back"],"কোমর":["lumbar"],"হাঁটু":["knee"],"চুলকানি":["itching"],"সর্দি":["coryza"],"ডায়রিয়া":["diarrhea"],"কোষ্ঠকাঠিন্য":["constipation"],"দুশ্চিন্তা":["anxiety"],"মৃত্যু":["death"],"headache":["head","pain"],"রোদ":["sun"],"সূর্য":["sun"],"গরম":["warm"],"ঠান্ডা":["cold"],"সকাল":["morning"],"সন্ধ্যা":["evening"],"রাত":["night"],"ডান":["right"],"বাম":["left"],"নড়াচড়া":["motion"],"খাওয়া":["eating"],"প্রস্রাব":["urin"],"মল":["stool"],"মাসিক":["menses"],"চুল":["hair"],"হাত":["hand"],"পা":["leg"],"ঘাম":["perspiration"],"কাঁধ":["shoulder"],"ঘাড়":["neck"],"জিহ্বা":["tongue"],"মুখ":["face"],"হাঁচি":["sneez"],"অস্থিরতা":["restless"],"দুর্বল":["weakness"],"দুর্বলতা":["weakness"]};
@@ -268,12 +270,21 @@ const w=norm(q).split(/[\s,]+/).filter(Boolean).map(x=>[x,SYN[x]]),out=[];
 for(let i=0;i<R.length;i++)if(w.every(([x,s])=>hay[i].includes(x)||s&&s.every(y=>hay[i].includes(y))))out.push(i);
 return out.sort((a,b)=>path(a,t=>t).length-path(b,t=>t).length)}
 function list(){const q=$("q").value.trim();let h="",ids=null;
-if(q){ids=search(q);if(chap)ids=ids.filter(i=>R[i].c==chap);h=`<p class="note">${ids.length} টি রুব্রিক পাওয়া গেছে</p>`}
+let deep=false;
+let chs=Object.keys(BYC);
+if(q&&!chap){const w=norm(q).split(/[\s,]+/).filter(Boolean);chs=chs.filter(k=>{const s=norm(k+" "+BN[k]);return w.every(x=>s.includes(x)||SYN[x]&&SYN[x].some(y=>s.includes(y)))});h=`<p class="note">${chs.length?chs.length+" টি অনুচ্ছেদ পাওয়া গেছে":"এই নামে কোনো অনুচ্ছেদ নেই। রুব্রিক খুঁজতে অনুচ্ছেদ খুলুন।"}</p>`}
+else if(q){const lv=parent<0?BYC[chap].filter(i=>R[i].p<0):R[parent].k;
+const w=norm(q).split(/[\s,]+/).filter(Boolean).map(x=>[x,SYN[x]]);
+const hit=s=>w.every(([x,y])=>s.includes(x)||y&&y.every(z=>s.includes(z)));
+const own=i=>norm((chap?"":R[i].c+" "+BN[R[i].c]+" ")+R[i].t+" "+(tr(R[i].t)||""));
+ids=lv.filter(i=>hit(own(i)));
+const first=i=>{const s=norm(R[i].t),t=norm(tr(R[i].t)||"");return w.some(([x,y])=>[x,...(y||[])].some(z=>s.startsWith(z)||t.startsWith(z)))?0:1};ids.sort((x,y)=>first(x)-first(y)||R[y].k.length-R[x].k.length);
+h=`<p class="note">${ids.length?ids.length+" টি রুব্রিক পাওয়া গেছে":"এই ধাপে এমন রুব্রিক নেই।"}</p>`}
 else if(chap){ids=parent<0?BYC[chap].filter(i=>R[i].p<0):R[parent].k}
 $("ch").innerHTML=chap?`<div class="chead">${pic(chap)}<span class="pill">${chap} · ${BN[chap]}</span></div><button class="back" data-back="1">↩ ${parent<0?"সব অধ্যায়":"আগের ধাপ"}</button>`:"";
-$("q").placeholder=chap?"🔍 রুব্রিকের কয়েকটি অক্ষর লিখুন":"🔍 খুঁজুন: মাথা ব্যথা / headache";
-if(!ids)h=Object.keys(BYC).map(chRow).join("");
-else{if(!q&&parent>=0)h+=card(parent,true);h+=ids.slice(0,q?limit:1e4).map(i=>row(i,!!q)).join("")+(q&&ids.length>limit?`<button class="more" data-more="1">আরও দেখুন (${ids.length-limit})</button>`:"")}
+$("q").placeholder=!chap?"🔍 অনুচ্ছেদ খুঁজুন: মাথা / Head":parent<0?"🔍 এই অধ্যায়ে খুঁজুন":"🔍 এই রুব্রিকের ভিতরে খুঁজুন";
+if(!ids)h+=chs.map(chRow).join("");
+else{if(!q&&parent>=0)h+=card(parent,true);h+=ids.slice(0,q?limit:1e4).map(i=>row(i,!!q&&(deep||!chap))).join("")+(q&&ids.length>limit?`<button class="more" data-more="1">আরও দেখুন (${ids.length-limit})</button>`:"")}
 $("list").innerHTML=h}
 function remedies(){const q=norm($("rq").value.trim());
 if(rmed<0){$("rl").innerHTML=REM.map((r,n)=>[r,n]).filter(([r])=>!q||norm(r[0]+" "+r[1]).includes(q)).sort((a,b)=>a[0][0].localeCompare(b[0][0])).slice(0,q?80:700).map(([r,n])=>`<button class="rm" data-rem="${n}"><b>${r[0]}</b> <span class="note">${r[1]}</span></button>`).join("");return}
@@ -295,7 +306,12 @@ document.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-sx,e.clientY
 ["pointerup","pointercancel","scroll"].forEach(t=>document.addEventListener(t,stop,true));
 document.addEventListener("contextmenu",e=>{const c=e.target.closest("[data-i]");if(c){e.preventDefault();stop();sheet(+c.dataset.i)}});
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.matches("[data-i]"))sheet(+e.target.dataset.i)});
-document.addEventListener("click",e=>{if(e.target.matches("[data-ck]"))return;if(held){held=false;return}const b=e.target.closest("button"),c=e.target.closest("[data-i]");
+const toast=(n,g)=>{let t=$("tip");if(!t){t=document.createElement("div");t.id="tip";t.setAttribute("role","status");document.body.appendChild(t)}
+t.innerHTML=`<b>${REM[n][0]}</b> ${REM[n][1]}${g?`<small>${["","৩য়","২য়","১ম"][g]} গ্রেড</small>`:""}`;t.hidden=false;clearTimeout(t.h);t.h=setTimeout(()=>t.hidden=true,3000)};
+let NAV=[];
+document.addEventListener("click",e=>{if(e.target.matches("[data-ck]"))return;if(held){held=false;return}
+const mm=e.target.closest("[data-m]");if(mm){toast(+mm.dataset.m,+mm.dataset.g);return}
+const th=e.target.closest("th[data-rs]");if(th)toast(+th.dataset.rs,0);const b=e.target.closest("button"),c=e.target.closest("[data-i]");
 if(b){const d=b.dataset;
 const done=()=>{pt().c=clip;save();draw()};
 if(b.id=="add"){clip=clip.includes(sel)?clip.filter(x=>x!=sel):[...clip,sel];$("sheet").hidden=true;done()}
@@ -312,11 +328,11 @@ else if(d.rmore){rlim+=60;remedies()}
 else if(b.id=="no")$("sheet").hidden=true;
 else if(d.more){limit+=150;draw()}
 else if(d.x){const i=+d.x;ex.has(i)?ex.delete(i):ex.add(i);draw()}
-else if(d.go){parent=+d.go;chap=R[parent].c;$("q").value="";limit=150;[0,1,2,3,4,5].forEach(n=>{$("s"+n).hidden=n>0;$("t"+n).classList.toggle("on",!n)});draw();scrollTo(0,0)}
+else if(d.go){NAV.push([chap,parent,scrollY]);parent=+d.go;if(!chap||!b.closest("#list"))chap=R[parent].c;$("q").value="";limit=150;[0,1,2,3,4,5].forEach(n=>{$("s"+n).hidden=n>0;$("t"+n).classList.toggle("on",!n)});draw();scrollTo(0,0)}
 else if(d.tog){const i=+d.tog;open.has(i)?open.delete(i):open.add(i);draw()}
-else if(d.back){if($("q").value)$("q").value="";else parent>=0?parent=R[parent].p:chap="";limit=150;draw();scrollTo(0,0)}
-else if("c"in d){chap=d.c;parent=-1;limit=150;$("q").value="";draw();scrollTo(0,0)}
-else if(b.id[0]=="t")[0,1,2,3,4,5].forEach(n=>{$("s"+n).hidden=b.id!="t"+n;$("t"+n).classList.toggle("on",b.id=="t"+n)})}
+else if(d.back){let y=0;if($("q").value)$("q").value="";else if(parent>=0){const s=NAV.pop();if(s){[chap,parent,y]=s}else parent=R[parent].p}else{chap="";NAV=[]}limit=150;draw();scrollTo(0,y)}
+else if("c"in d){NAV=[];chap=d.c;parent=-1;limit=150;$("q").value="";draw();scrollTo(0,0)}
+else if(b.id[0]=="t"){[0,1,2,3,4,5].forEach(n=>{$("s"+n).hidden=b.id!="t"+n;$("t"+n).classList.toggle("on",b.id=="t"+n)});if(b.id=="t0"){chap="";parent=-1;NAV=[];limit=150;$("q").value="";draw();scrollTo(0,0)}}}
 else if(c){const i=+c.dataset.i;open.has(i)?open.delete(i):open.add(i);draw()}
 else $("sheet").hidden=true});
 document.addEventListener("change",e=>{if(e.target.matches("select.pt")){delete pt().sure;P.cur=+e.target.value;clip=pt().c;save();draw()}});
